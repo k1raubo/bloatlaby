@@ -7,6 +7,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import pl.edu.pg.eti.kask.pzw.district.model.DistrictCreateModel;
 import pl.edu.pg.eti.kask.pzw.district.service.DistrictService;
+import pl.edu.pg.eti.kask.pzw.view.ViewResponses;
 
 import java.util.UUID;
 
@@ -43,7 +44,7 @@ public class DistrictCreate {
             districtService.create(district.toEntity(id));
         } catch (IllegalArgumentException e) {
             FacesContext.getCurrentInstance().addMessage("district:name",
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Okręg o tej nazwie już istnieje.", null));
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, ViewResponses.message("district.nameTaken"), null));
             return null;
         }
         return "/district/district_view.xhtml?faces-redirect=true&id=" + id;

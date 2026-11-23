@@ -6,27 +6,28 @@
                 xmlns:pt="jakarta.faces.passthrough"
                 template="/WEB-INF/template/main.xhtml">
 
-    <ui:define name="title">Nowy okręg</ui:define>
+    <ui:define name="title">#{msg['district.create.title']}</ui:define>
 
     <ui:define name="content">
-        <section aria-label="Formularz nowego okręgu">
+        <section aria-label="#{msg['district.create.label']}">
             <h:form id="district" styleClass="form">
                 <div class="field">
-                    <h:outputLabel for="name" value="Nazwa"/>
+                    <h:outputLabel for="name" value="#{msg['district.name']}"/>
                     <h:inputText id="name" value="#{districtCreate.district.name}" required="true"
-                                 requiredMessage="Podaj nazwę okręgu."
-                                 validatorMessage="Nazwa musi mieć od 3 do 100 znaków."
-                                 pt:placeholder="np. Okręg PZW Warszawa" pt:maxlength="100">
+                                 requiredMessage="#{msg['district.name.required']}"
+                                 validatorMessage="#{msg['district.name.length']}"
+                                 pt:placeholder="#{msg['district.name.placeholder']}" pt:maxlength="100">
                         <f:validateLength minimum="3" maximum="100"/>
                     </h:inputText>
                     <h:message for="name" styleClass="error"/>
                 </div>
 
                 <div class="field">
-                    <h:outputLabel for="annualFee" value="Opłata roczna (zł)"/>
+                    <h:outputLabel for="annualFee" value="#{msg['district.fee.label']}"/>
                     <h:inputText id="annualFee" value="#{districtCreate.district.annualFee}" required="true"
-                                 requiredMessage="Podaj opłatę roczną." converterMessage="Opłata musi być liczbą."
-                                 validatorMessage="Opłata nie może być ujemna."
+                                 requiredMessage="#{msg['district.fee.required']}"
+                                 converterMessage="#{msg['district.fee.number']}"
+                                 validatorMessage="#{msg['district.fee.negative']}"
                                  pt:type="number" pt:step="0.01" pt:min="0">
                         <f:validateDoubleRange minimum="0"/>
                     </h:inputText>
@@ -34,11 +35,11 @@
                 </div>
 
                 <div class="field">
-                    <h:outputLabel for="waterCount" value="Liczba łowisk"/>
+                    <h:outputLabel for="waterCount" value="#{msg['district.waters.label']}"/>
                     <h:inputText id="waterCount" value="#{districtCreate.district.waterCount}" required="true"
-                                 requiredMessage="Podaj liczbę łowisk."
-                                 converterMessage="Liczba łowisk musi być liczbą całkowitą."
-                                 validatorMessage="Liczba łowisk nie może być ujemna."
+                                 requiredMessage="#{msg['district.waters.required']}"
+                                 converterMessage="#{msg['district.waters.number']}"
+                                 validatorMessage="#{msg['district.waters.negative']}"
                                  pt:type="number" pt:step="1" pt:min="0">
                         <f:validateLongRange minimum="0"/>
                     </h:inputText>
@@ -46,8 +47,9 @@
                 </div>
 
                 <div class="actions">
-                    <h:commandButton value="Zapisz" action="#{districtCreate.save}"/>
-                    <h:link outcome="/district/district_list" value="Anuluj" styleClass="button button-secondary"/>
+                    <h:commandButton value="#{msg['common.save']}" action="#{districtCreate.save}"/>
+                    <h:link outcome="/district/district_list" value="#{msg['common.cancel']}"
+                            styleClass="button button-secondary"/>
                 </div>
             </h:form>
         </section>

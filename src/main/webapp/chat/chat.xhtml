@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
+                xmlns:pt="jakarta.faces.passthrough"
+                template="/WEB-INF/template/main.xhtml">
+
+    <ui:define name="title">#{msg['chat.title']}</ui:define>
+
+    <ui:define name="content">
+        <section aria-labelledby="chat-log-title">
+            <h2 id="chat-log-title">#{msg['chat.log']}</h2>
+            <ol id="chat-log" class="chat-log" aria-live="polite"
+                data-socket="#{request.contextPath}/chat/socket"
+                data-to="#{msg['chat.to']}" data-everyone="#{msg['chat.toEveryone']}"></ol>
+        </section>
+
+        <section aria-label="#{msg['chat.form']}">
+            <h:form id="chat" styleClass="form">
+                <div class="field">
+                    <h:outputLabel for="recipient" value="#{msg['chat.recipient']}"/>
+                    <h:selectOneMenu id="recipient" value="#{chatView.recipient}">
+                        <f:selectItem itemLabel="#{msg['chat.everyone']}" itemValue=""/>
+                        <f:selectItems value="#{chatView.recipients}"/>
+                    </h:selectOneMenu>
+                    <h:message id="recipientError" for="recipient" styleClass="error"/>
+                </div>
+
+                <div class="field">
+                    <h:outputLabel for="text" value="#{msg['chat.message']}"/>
+                    <h:inputTextarea id="text" value="#{chatView.text}" required="true" rows="2"
+                                     requiredMessage="#{msg['chat.message.required']}"
+                                     validatorMessage="#{msg['chat.message.length']}"
+                                     pt:placeholder="#{msg['chat.message.placeholder']}" pt:maxlength="500">
+                        <f:validateLength maximum="500"/>
+                    </h:inputTextarea>
+                    <h:message id="textError" for="text" styleClass="error"/>
+                </div>
+
+                <div class="actions">
+                    <h:commandButton id="send" value="#{msg['chat.send']}" action="#{chatView.send}">
+                        <f:ajax execute="@form" render="text textError recipientError"/>
+                    </h:commandButton>
+                </div>
+            </h:form>
+        </section>
+
+        <h:outputScript library="js" name="chat.js"/>
+    </ui:define>
+
+</ui:composition>

@@ -10,6 +10,7 @@
         <feature>restfulWS-3.1</feature>
         <feature>beanValidation-3.0</feature>
         <feature>appSecurity-5.0</feature>
+        <feature>websocket-2.1</feature>
     </featureManager>
 
     <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" httpsPort="9443"/>
@@ -29,6 +30,9 @@
         <jdbcDriver libraryRef="h2Library" javax.sql.XADataSource="org.h2.jdbcx.JdbcDataSource"/>
         <properties URL="jdbc:h2:file:${pzwDatabase};AUTO_SERVER=TRUE" user="sa" password="sa"/>
     </dataSource>
+
+    <!-- Cookies do not depend on the port: the name keeps this session apart from the identity provider's -->
+    <httpSession cookieName="PZWSESSION"/>
 
     <webApplication location="PZW.war" contextRoot="/pzw"/>
 

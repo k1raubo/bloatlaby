@@ -5,6 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import pl.edu.pg.eti.kask.pzw.district.entity.District;
 import pl.edu.pg.eti.kask.pzw.district.repository.DistrictRepository;
+import pl.edu.pg.eti.kask.pzw.logging.LogOperation;
 import pl.edu.pg.eti.kask.pzw.permit.entity.Permit;
 import pl.edu.pg.eti.kask.pzw.permit.repository.PermitRepository;
 import pl.edu.pg.eti.kask.pzw.security.AccessDeniedException;
@@ -114,6 +115,7 @@ public class PermitService {
      * @throws NoSuchElementException   if the permit's district does not exist
      * @throws IllegalArgumentException if a permit with the same identifier already exists
      */
+    @LogOperation("CREATE_PERMIT")
     public void create(Permit permit) {
         authorization.requireAnyRole(UserRoles.ADMIN, UserRoles.USER);
         if (permitRepository.find(permit.getId()).isPresent()) {
@@ -136,6 +138,7 @@ public class PermitService {
      * @throws NoSuchElementException if the permit or its district does not exist
      * @throws AccessDeniedException  if the caller is neither the owner nor an administrator
      */
+    @LogOperation("UPDATE_PERMIT")
     public void update(Permit permit) {
         Permit current = permitRepository.find(permit.getId()).orElseThrow();
         authorization.requireAdminOrOwner(current.getUser());
@@ -155,6 +158,7 @@ public class PermitService {
      * @throws NoSuchElementException if the permit does not exist
      * @throws AccessDeniedException  if the caller is neither the owner nor an administrator
      */
+    @LogOperation("DELETE_PERMIT")
     public void delete(UUID id) {
         Permit permit = permitRepository.find(id).orElseThrow();
         authorization.requireAdminOrOwner(permit.getUser());

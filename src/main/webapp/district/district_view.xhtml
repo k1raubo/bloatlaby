@@ -16,25 +16,25 @@
 
     <ui:define name="content">
         <section aria-labelledby="district-info">
-            <h2 id="district-info">Informacje o okręgu</h2>
+            <h2 id="district-info">#{msg['district.info']}</h2>
             <dl class="details">
-                <dt>Nazwa</dt>
+                <dt>#{msg['district.name']}</dt>
                 <dd>#{districtView.district.name}</dd>
-                <dt>Opłata roczna</dt>
+                <dt>#{msg['district.fee']}</dt>
                 <dd>
                     <h:outputText value="#{districtView.district.annualFee}">
                         <f:convertNumber pattern="#,##0.00"/>
-                    </h:outputText> zł
+                    </h:outputText> #{msg['currency']}
                 </dd>
-                <dt>Liczba łowisk</dt>
+                <dt>#{msg['district.waters.label']}</dt>
                 <dd>#{districtView.district.waterCount}</dd>
             </dl>
         </section>
 
         <section aria-labelledby="district-permits">
             <div class="section-header">
-                <h2 id="district-permits">Zezwolenia</h2>
-                <h:link outcome="/permit/permit_create" value="Dodaj zezwolenie" styleClass="button">
+                <h2 id="district-permits">#{msg['permit.list.title']}</h2>
+                <h:link outcome="/permit/permit_create" value="#{msg['permit.add']}" styleClass="button">
                     <f:param name="district" value="#{districtView.district.id}"/>
                 </h:link>
             </div>
@@ -43,46 +43,49 @@
                 <h:dataTable value="#{districtView.permits}" var="permit" styleClass="data-table"
                              rendered="#{not empty districtView.permits}">
                     <h:column>
-                        <f:facet name="header">Ważne od</f:facet>
+                        <f:facet name="header">#{msg['permit.validFrom']}</f:facet>
                         <h:outputText value="#{permit.validFrom}">
-                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                            <f:convertDateTime type="localDate" dateStyle="medium"/>
                         </h:outputText>
                     </h:column>
                     <h:column headerClass="number" styleClass="number">
-                        <f:facet name="header">Cena</f:facet>
+                        <f:facet name="header">#{msg['permit.price']}</f:facet>
                         <h:outputText value="#{permit.price}">
                             <f:convertNumber pattern="#,##0.00"/>
-                        </h:outputText> zł
+                        </h:outputText> #{msg['currency']}
                     </h:column>
                     <h:column>
-                        <f:facet name="header">Z łodzi</f:facet>
-                        #{permit.boatFishing ? 'Tak' : 'Nie'}
+                        <f:facet name="header">#{msg['permit.boat']}</f:facet>
+                        #{permit.boatFishing ? msg['common.yes'] : msg['common.no']}
                     </h:column>
                     <h:column>
-                        <f:facet name="header">Właściciel</f:facet>
+                        <f:facet name="header">#{msg['permit.owner']}</f:facet>
                         #{empty permit.owner ? '—' : permit.owner}
                     </h:column>
                     <h:column>
-                        <f:facet name="header">Akcje</f:facet>
+                        <f:facet name="header">#{msg['common.actions']}</f:facet>
                         <div class="actions">
-                            <h:link outcome="/permit/permit_view" value="Szczegóły" styleClass="button">
+                            <h:link outcome="/permit/permit_view" value="#{msg['common.details']}" styleClass="button">
                                 <f:param name="id" value="#{permit.id}"/>
                             </h:link>
-                            <h:link outcome="/permit/permit_edit" value="Edytuj" styleClass="button button-secondary">
+                            <h:link outcome="/permit/permit_edit" value="#{msg['common.edit']}"
+                                    styleClass="button button-secondary">
                                 <f:param name="id" value="#{permit.id}"/>
                             </h:link>
-                            <h:commandButton value="Usuń" action="#{districtView.deletePermit(permit)}"
+                            <h:commandButton value="#{msg['common.delete']}" action="#{districtView.deletePermit(permit)}"
                                              styleClass="button-danger"
-                                             onclick="return confirm('Usunąć to zezwolenie?')"/>
+                                             onclick="return confirm('#{msg['permit.confirmDelete']}')">
+                                <f:ajax execute="@this" render="@form"/>
+                            </h:commandButton>
                         </div>
                     </h:column>
                 </h:dataTable>
-                <h:outputText value="W tym okręgu nie wydano jeszcze zezwoleń." styleClass="empty"
+                <h:outputText value="#{msg['permit.empty']}" styleClass="empty"
                               rendered="#{empty districtView.permits}"/>
             </h:form>
         </section>
 
-        <p><h:link outcome="/district/district_list" value="← Wszystkie okręgi"/></p>
+        <p><h:link outcome="/district/district_list" value="#{msg['district.back']}"/></p>
     </ui:define>
 
 </ui:composition>

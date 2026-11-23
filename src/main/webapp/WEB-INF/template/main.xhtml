@@ -1,37 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html lang="pl"
+<html lang="#{view.locale.language}"
       xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
       xmlns:ui="jakarta.faces.facelets"
       xmlns:f="jakarta.faces.core">
-<f:view locale="pl">
+<f:view>
     <ui:insert name="metadata"/>
     <h:head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
-        <meta name="description" content="Okręgi Polskiego Związku Wędkarskiego i wydawane w nich zezwolenia na połów."/>
+        <meta name="description" content="#{msg['app.description']}"/>
         <meta name="author" content="Kamil Raubo"/>
-        <title><ui:insert name="title"/> · PZW Zezwolenia</title>
+        <title><ui:insert name="title"/> · #{msg['app.name']}</title>
+        <meta name="page-url" content="#{request.requestURI}#{empty request.queryString ? '' : '?'}#{request.queryString}"/>
         <h:outputStylesheet library="css" name="style.css"/>
+        <h:outputScript library="js" name="login.js"/>
     </h:head>
     <h:body>
         <header class="site-header">
             <h:link outcome="/district/district_list" styleClass="brand">
-                <h:graphicImage library="img" name="logo.svg" alt="Logo – ryba" width="56" height="56"/>
+                <h:graphicImage library="img" name="#{msg['logo.file']}" alt="#{msg['logo.alt']}" width="56" height="56"/>
                 <span class="brand-text">
-                    <span class="brand-name">PZW Zezwolenia</span>
-                    <span class="brand-tagline">Okręgi i zezwolenia wędkarskie</span>
+                    <span class="brand-name">#{msg['app.name']}</span>
+                    <span class="brand-tagline">#{msg['app.tagline']}</span>
                 </span>
             </h:link>
+            <ui:fragment rendered="#{not empty currentUser.login}">
+                <div class="user-info">
+                    <span>#{msg['user.loggedInAs']} <strong id="current-user">#{currentUser.login}</strong></span>
+                    <h:form id="logout">
+                        <h:commandButton value="#{msg['user.logout']}" action="#{currentUser.logout}" immediate="true"/>
+                    </h:form>
+                </div>
+            </ui:fragment>
         </header>
 
-        <nav class="site-nav" aria-label="Nawigacja główna">
+        <nav class="site-nav" aria-label="#{msg['nav.label']}">
             <ul>
-                <li><h:link outcome="/district/district_list" value="Okręgi"/></li>
-                <li><h:link outcome="/district/district_create" value="Nowy okręg"/></li>
-                <li><h:link outcome="/permit/permit_create" value="Nowe zezwolenie"/></li>
-                <li><a href="#{request.contextPath}/api/users">API użytkowników</a></li>
+                <li><h:link outcome="/district/district_list" value="#{msg['nav.districts']}"/></li>
+                <ui:fragment rendered="#{currentUser.admin}">
+                    <li><h:link outcome="/district/district_create" value="#{msg['nav.newDistrict']}"/></li>
+                </ui:fragment>
+                <li><h:link outcome="/permit/permit_create" value="#{msg['nav.newPermit']}"/></li>
+                <li><h:link outcome="/chat/chat" value="#{msg['nav.chat']}"/></li>
             </ul>
         </nav>
 
@@ -41,7 +53,7 @@
         </main>
 
         <footer class="site-footer">
-            <p>PZW - Polski Związek Wędkarski</p>
+            <p>#{msg['app.footer']}</p>
         </footer>
     </h:body>
 </f:view>

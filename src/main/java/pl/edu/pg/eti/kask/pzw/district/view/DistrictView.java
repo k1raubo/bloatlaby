@@ -12,6 +12,7 @@ import pl.edu.pg.eti.kask.pzw.view.ViewResponses;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 /**
@@ -49,8 +50,8 @@ public class DistrictView implements Serializable {
     }
 
     /**
-     * Loads the district together with its permits (fetched with the district, no separate query). Responds with 404
-     * if the district does not exist.
+     * Loads the district and the permits visible to the caller: all for an administrator, own for a regular user.
+     * Responds with 404 if the district does not exist.
      */
     public void init() {
         Optional<District> found = ViewResponses.parseId(id).flatMap(districtService::find);
@@ -59,15 +60,24 @@ public class DistrictView implements Serializable {
             return;
         }
         district = DistrictModel.from(found.get());
-        permits = found.get().getPermits().stream().sorted(PermitService.BY_VALID_FROM).map(PermitModel::from).toList();
+        loadPermits();
+    }
+
+    private void loadPermits() {
+        permits = permitService.findAllByDistrict(district.getId()).stream().map(PermitModel::from).toList();
     }
 
     /**
-     * @return redirect to this view with refreshed permits (POST-redirect-GET)
+     * Deletes the permit. Called with AJAX, the refreshed list is rendered in response. A permit already deleted by
+     * someone else simply disappears from the list.
      */
-    public String deletePermit(PermitModel permit) {
-        permitService.delete(permit.getId());
-        return "/district/district_view.xhtml?faces-redirect=true&id=" + district.getId();
+    public void deletePermit(PermitModel permit) {
+        try {
+            permitService.delete(permit.getId());
+        } catch (NoSuchElementException e) {
+            // Already deleted, the list is refreshed below.
+        }
+        loadPermits();
     }
 
     public String getId() {

@@ -11,10 +11,10 @@
         </f:metadata>
     </ui:define>
 
-    <ui:define name="title">Nowe zezwolenie</ui:define>
+    <ui:define name="title">#{msg['permit.create.title']}</ui:define>
 
     <ui:define name="content">
-        <section aria-label="Formularz nowego zezwolenia">
+        <section aria-label="#{msg['permit.create.label']}">
             <ui:include src="/WEB-INF/include/permit_form.xhtml">
                 <ui:param name="bean" value="#{permitCreate}"/>
             </ui:include>

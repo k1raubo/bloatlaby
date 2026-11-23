@@ -1,19 +1,21 @@
 package pl.edu.pg.eti.kask.pzw.district.view;
 
-import jakarta.enterprise.context.RequestScoped;
+import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import pl.edu.pg.eti.kask.pzw.district.model.DistrictModel;
 import pl.edu.pg.eti.kask.pzw.district.service.DistrictService;
 
+import java.io.Serializable;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 /**
- * Backing bean of the district list view.
+ * Backing bean of the district list view. View scoped, so an AJAX request refers to the same rows that were displayed.
  */
 @Named
-@RequestScoped
-public class DistrictList {
+@ViewScoped
+public class DistrictList implements Serializable {
 
     private final DistrictService districtService;
 
@@ -32,7 +34,7 @@ public class DistrictList {
     }
 
     /**
-     * @return all districts, fetched once per request
+     * @return all districts, fetched when the view is opened and after a change
      */
     public List<DistrictModel> getDistricts() {
         if (districts == null) {
@@ -42,13 +44,16 @@ public class DistrictList {
     }
 
     /**
-     * Deletes the district together with its permits.
-     *
-     * @return redirect to the refreshed list (POST-redirect-GET)
+     * Deletes the district together with its permits. Called with AJAX, the refreshed list is rendered in response. A
+     * district already deleted by someone else simply disappears from the list.
      */
-    public String delete(DistrictModel district) {
-        districtService.delete(district.getId());
-        return "/district/district_list.xhtml?faces-redirect=true";
+    public void delete(DistrictModel district) {
+        try {
+            districtService.delete(district.getId());
+        } catch (NoSuchElementException e) {
+            // Already deleted, the list is refreshed below.
+        }
+        districts = null;
     }
 
 }

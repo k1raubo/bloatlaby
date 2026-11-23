@@ -5,43 +5,48 @@
                 xmlns:f="jakarta.faces.core"
                 template="/WEB-INF/template/main.xhtml">
 
-    <ui:define name="title">Okręgi</ui:define>
+    <ui:define name="title">#{msg['district.list.title']}</ui:define>
 
     <ui:define name="content">
-        <section aria-label="Lista okręgów">
-            <p class="actions">
-                <h:link outcome="/district/district_create" value="Dodaj okręg" styleClass="button"/>
-            </p>
+        <section aria-label="#{msg['district.list.label']}">
+            <ui:fragment rendered="#{currentUser.admin}">
+                <p class="actions">
+                    <h:link outcome="/district/district_create" value="#{msg['district.add']}" styleClass="button"/>
+                </p>
+            </ui:fragment>
             <h:form id="districts">
                 <h:dataTable value="#{districtList.districts}" var="district" styleClass="data-table"
                              rendered="#{not empty districtList.districts}">
                     <h:column>
-                        <f:facet name="header">Nazwa</f:facet>
+                        <f:facet name="header">#{msg['district.name']}</f:facet>
                         #{district.name}
                     </h:column>
                     <h:column headerClass="number" styleClass="number">
-                        <f:facet name="header">Opłata roczna</f:facet>
+                        <f:facet name="header">#{msg['district.fee']}</f:facet>
                         <h:outputText value="#{district.annualFee}">
                             <f:convertNumber pattern="#,##0.00"/>
-                        </h:outputText> zł
+                        </h:outputText> #{msg['currency']}
                     </h:column>
                     <h:column headerClass="number" styleClass="number">
-                        <f:facet name="header">Łowiska</f:facet>
+                        <f:facet name="header">#{msg['district.waters']}</f:facet>
                         #{district.waterCount}
                     </h:column>
                     <h:column>
-                        <f:facet name="header">Akcje</f:facet>
+                        <f:facet name="header">#{msg['common.actions']}</f:facet>
                         <div class="actions">
-                            <h:link outcome="/district/district_view" value="Szczegóły" styleClass="button">
+                            <h:link outcome="/district/district_view" value="#{msg['common.details']}" styleClass="button">
                                 <f:param name="id" value="#{district.id}"/>
                             </h:link>
-                            <h:commandButton value="Usuń" action="#{districtList.delete(district)}"
-                                             styleClass="button-danger"
-                                             onclick="return confirm('Usunąć okręg razem z jego zezwoleniami?')"/>
+                            <h:commandButton value="#{msg['common.delete']}" action="#{districtList.delete(district)}"
+                                             rendered="#{currentUser.admin}" styleClass="button-danger"
+                                             onclick="return confirm('#{msg['district.confirmDelete']}')">
+                                <f:ajax execute="@this" render="@form"/>
+                            </h:commandButton>
                         </div>
                     </h:column>
                 </h:dataTable>
-                <h:outputText value="Brak okręgów." styleClass="empty" rendered="#{empty districtList.districts}"/>
+                <h:outputText value="#{msg['district.empty']}" styleClass="empty"
+                              rendered="#{empty districtList.districts}"/>
             </h:form>
         </section>
     </ui:define>

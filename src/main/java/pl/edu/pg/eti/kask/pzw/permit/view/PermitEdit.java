@@ -8,6 +8,7 @@ import pl.edu.pg.eti.kask.pzw.district.service.DistrictService;
 import pl.edu.pg.eti.kask.pzw.permit.entity.Permit;
 import pl.edu.pg.eti.kask.pzw.permit.model.PermitEditModel;
 import pl.edu.pg.eti.kask.pzw.permit.service.PermitService;
+import pl.edu.pg.eti.kask.pzw.security.AccessDeniedException;
 import pl.edu.pg.eti.kask.pzw.view.ViewResponses;
 
 import java.io.Serializable;
@@ -51,10 +52,17 @@ public class PermitEdit implements Serializable {
     }
 
     /**
-     * Fills the form with the current permit data. Responds with 404 if the permit does not exist.
+     * Fills the form with the current permit data. Responds with 404 if the permit does not exist and with 403 if it
+     * belongs to someone else.
      */
     public void init() {
-        Optional<Permit> found = ViewResponses.parseId(id).flatMap(permitService::find);
+        Optional<Permit> found;
+        try {
+            found = ViewResponses.parseId(id).flatMap(permitService::find);
+        } catch (AccessDeniedException e) {
+            ViewResponses.forbidden();
+            return;
+        }
         if (found.isEmpty()) {
             ViewResponses.notFound();
             return;

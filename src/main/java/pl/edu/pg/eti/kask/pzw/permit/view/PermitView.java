@@ -5,6 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import pl.edu.pg.eti.kask.pzw.permit.model.PermitModel;
 import pl.edu.pg.eti.kask.pzw.permit.service.PermitService;
+import pl.edu.pg.eti.kask.pzw.security.AccessDeniedException;
 import pl.edu.pg.eti.kask.pzw.view.ViewResponses;
 
 import java.util.Optional;
@@ -38,10 +39,16 @@ public class PermitView {
     }
 
     /**
-     * Loads the permit. Responds with 404 if it does not exist.
+     * Loads the permit. Responds with 404 if it does not exist and with 403 if it belongs to someone else.
      */
     public void init() {
-        Optional<PermitModel> found = ViewResponses.parseId(id).flatMap(permitService::find).map(PermitModel::from);
+        Optional<PermitModel> found;
+        try {
+            found = ViewResponses.parseId(id).flatMap(permitService::find).map(PermitModel::from);
+        } catch (AccessDeniedException e) {
+            ViewResponses.forbidden();
+            return;
+        }
         if (found.isEmpty()) {
             ViewResponses.notFound();
             return;

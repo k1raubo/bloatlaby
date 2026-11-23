@@ -31,9 +31,29 @@ public final class ViewResponses {
      * Ends rendering of the current view with the 404 Not Found status.
      */
     public static void notFound() {
+        sendError(404, "Requested resource does not exist");
+    }
+
+    /**
+     * Ends rendering of the current view with the 403 Forbidden status.
+     */
+    public static void forbidden() {
+        sendError(403, "Access to this resource is forbidden");
+    }
+
+    /**
+     * @param key key in the message bundle
+     * @return text in the language of the current view
+     */
+    public static String message(String key) {
+        FacesContext context = FacesContext.getCurrentInstance();
+        return context.getApplication().getResourceBundle(context, "msg").getString(key);
+    }
+
+    private static void sendError(int status, String message) {
         FacesContext context = FacesContext.getCurrentInstance();
         try {
-            context.getExternalContext().responseSendError(404, "Requested resource does not exist");
+            context.getExternalContext().responseSendError(status, message);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

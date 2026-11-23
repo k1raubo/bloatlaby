@@ -33,8 +33,29 @@ a {
 /* Header */
 
 .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     background: var(--color-primary);
     padding: 12px 24px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+}
+
+.user-info form {
+    margin: 0;
+}
+
+.user-info input[type="submit"] {
+    background: transparent;
+    border-color: #ffffff;
 }
 
 .brand {
@@ -261,6 +282,46 @@ input[type="submit"].button-danger {
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+/* Chat */
+
+.chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 320px;
+    margin: 0 0 16px;
+    padding: 12px;
+    overflow-y: auto;
+    list-style: none;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+.chat-message {
+    padding: 6px 10px;
+    overflow-wrap: anywhere;
+    background: var(--color-accent);
+    border-radius: var(--radius);
+}
+
+.chat-message-private {
+    background: #fff4d6;
+}
+
+.chat-meta {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.field textarea {
+    padding: 8px 10px;
+    font: inherit;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
 }
 
 /* Footer */
