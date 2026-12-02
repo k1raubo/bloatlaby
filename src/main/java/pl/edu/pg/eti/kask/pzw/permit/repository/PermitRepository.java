@@ -21,10 +21,6 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Permit queries are built with the Criteria API and the static metamodel ({@link Permit_}, {@link User_}), so field
- * names and types are checked by the compiler.
- */
 @RequestScoped
 public class PermitRepository implements Repository<Permit, UUID> {
 
@@ -41,14 +37,6 @@ public class PermitRepository implements Repository<Permit, UUID> {
         return findAll(null, null, PermitFilter.NONE);
     }
 
-    /**
-     * Builds the query from the conditions that are set, all of them joined with AND. Without any condition all
-     * permits are returned. Ordered by the start date, then by the identifier.
-     *
-     * @param district   only permits of this district, {@code null} for all districts
-     * @param ownerLogin only permits of this owner (access restriction of regular users), {@code null} for all owners
-     * @param filter     values entered by the user
-     */
     public List<Permit> findAll(District district, String ownerLogin, PermitFilter filter) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Permit> query = cb.createQuery(Permit.class);
@@ -89,10 +77,6 @@ public class PermitRepository implements Repository<Permit, UUID> {
         em.persist(entity);
     }
 
-    /**
-     * Writes the changes at once, so a version conflict is reported by this call as
-     * {@link jakarta.persistence.OptimisticLockException} and not only when the transaction commits.
-     */
     @Override
     public void update(Permit entity) {
         em.merge(entity);

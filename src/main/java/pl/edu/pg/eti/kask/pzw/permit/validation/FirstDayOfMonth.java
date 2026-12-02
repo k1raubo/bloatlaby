@@ -9,10 +9,6 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * The annotated date must be the first day of a month: permits are issued for whole months, so they always start on
- * the 1st. {@code null} is valid, use {@link jakarta.validation.constraints.NotNull} to require a value.
- */
 @Documented
 @Constraint(validatedBy = FirstDayOfMonthValidator.class)
 @Target({ElementType.FIELD, ElementType.METHOD, ElementType.PARAMETER})

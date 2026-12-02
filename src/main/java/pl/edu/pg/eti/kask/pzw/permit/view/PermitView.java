@@ -38,9 +38,6 @@ public class PermitView {
         this.permitService = permitService;
     }
 
-    /**
-     * Loads the permit. Responds with 404 if it does not exist and with 403 if it belongs to someone else.
-     */
     public void init() {
         Optional<PermitModel> found;
         try {

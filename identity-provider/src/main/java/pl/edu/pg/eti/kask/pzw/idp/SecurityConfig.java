@@ -81,10 +81,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /**
-     * The default validator rejects {@code localhost}, which is the address of the application in development. The
-     * redirect address still has to be exactly one of the addresses registered for the client.
-     */
     private static void requireRegisteredRedirectUri(OAuth2AuthorizationCodeRequestAuthenticationContext context) {
         OAuth2AuthorizationCodeRequestAuthenticationToken request = context.getAuthentication();
         if (!context.getRegisteredClient().getRedirectUris().contains(request.getRedirectUri())) {

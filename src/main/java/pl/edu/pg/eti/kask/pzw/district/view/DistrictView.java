@@ -17,10 +17,6 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-/**
- * Backing bean of the district details view. View scoped, so the loaded district and the filter survive postbacks
- * (filtering and deleting permits with AJAX).
- */
 @Named
 @ViewScoped
 public class DistrictView implements Serializable {
@@ -53,10 +49,6 @@ public class DistrictView implements Serializable {
         this.permitService = permitService;
     }
 
-    /**
-     * Loads the district and the permits visible to the caller: all for an administrator, own for a regular user.
-     * Responds with 404 if the district does not exist.
-     */
     public void init() {
         Optional<District> found = ViewResponses.parseId(id).flatMap(districtService::find);
         if (found.isEmpty()) {
@@ -67,39 +59,25 @@ public class DistrictView implements Serializable {
         loadPermits();
     }
 
-    /**
-     * Loads the permits of the district matching the filter. The query is built by the database layer.
-     */
     private void loadPermits() {
         permits = permitService.findAllByDistrict(district.getId(), filter.toFilter()).stream()
                 .map(PermitModel::from)
                 .toList();
     }
 
-    /**
-     * Shows only the permits matching all entered filter values. Called with AJAX.
-     */
     public void applyFilter() {
         loadPermits();
     }
 
-    /**
-     * Clears the filter and shows all permits again. Called with AJAX.
-     */
     public void clearFilter() {
         filter = new PermitFilterModel();
         loadPermits();
     }
 
-    /**
-     * Deletes the permit. Called with AJAX, the refreshed list is rendered in response. A permit already deleted by
-     * someone else simply disappears from the list.
-     */
     public void deletePermit(PermitModel permit) {
         try {
             permitService.delete(permit.getId());
         } catch (NoSuchElementException e) {
-            // Already deleted, the list is refreshed below.
         }
         loadPermits();
     }
@@ -124,9 +102,6 @@ public class DistrictView implements Serializable {
         return filter;
     }
 
-    /**
-     * @return whether any filter value is entered
-     */
     public boolean isFiltered() {
         return !filter.toFilter().equals(PermitFilter.NONE);
     }

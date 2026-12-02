@@ -21,11 +21,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-/**
- * Fishing permit. Changes are guarded by optimistic locking ({@link #version}), the creation and last update times are
- * set automatically by the entity callbacks. The constraints are checked by the persistence provider before the
- * permit is stored.
- */
 @Entity
 @Table(name = "permits")
 public class Permit {
@@ -33,10 +28,6 @@ public class Permit {
     @Id
     private UUID id;
 
-    /**
-     * Incremented by the persistence provider on every update. An update of a permit read with an older version fails
-     * with {@link jakarta.persistence.OptimisticLockException}.
-     */
     @Version
     private Long version;
 
@@ -95,9 +86,6 @@ public class Permit {
         return version;
     }
 
-    /**
-     * Sets the version the client read, compared with the stored one before an update.
-     */
     public void setVersion(Long version) {
         this.version = version;
     }

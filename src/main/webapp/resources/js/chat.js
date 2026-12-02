@@ -1,7 +1,3 @@
-/**
- * Receives chat messages through a web socket. The text is inserted with textContent, so HTML sent by a user is displayed
- * and not interpreted.
- */
 (() => {
     const RECONNECT_DELAY = 3000;
 
@@ -33,7 +29,6 @@
         const socket = new WebSocket(`${protocol}://${location.host}${log.dataset.socket}`);
         socket.onmessage = event => show(JSON.parse(event.data));
         socket.onclose = event => {
-            // 1008: the user logged out, there is nothing to reconnect to.
             if (event.code !== 1008) {
                 setTimeout(connect, RECONNECT_DELAY);
             }

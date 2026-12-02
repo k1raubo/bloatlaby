@@ -13,11 +13,7 @@ import pl.edu.pg.eti.kask.pzw.user.repository.UserRepository;
 
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
-import java.util.NoSuchElementException;
 
-/**
- * Accepts chat messages from logged-in users and publishes them as CDI events. It does not know how they are delivered.
- */
 @ApplicationScoped
 @Transactional
 public class ChatService {
@@ -30,9 +26,6 @@ public class ChatService {
 
     private final Event<ChatMessage> toUser;
 
-    /**
-     * Required by CDI to create a client proxy.
-     */
     protected ChatService() {
         this(null, null, null, null);
     }
@@ -46,10 +39,6 @@ public class ChatService {
         this.toUser = toUser;
     }
 
-    /**
-     * @param recipient login of the recipient, {@code null} or blank to send the message to everyone
-     * @throws NoSuchElementException if the recipient does not exist
-     */
     public void send(String text, String recipient) {
         authorization.requireAnyRole(UserRoles.ADMIN, UserRoles.USER);
         String sender = authorization.callerLogin();

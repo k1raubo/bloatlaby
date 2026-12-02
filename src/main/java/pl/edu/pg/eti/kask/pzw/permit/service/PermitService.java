@@ -86,30 +86,16 @@ public class PermitService {
         return permitRepository.findAll(null, visibleOwner(), PermitFilter.NONE);
     }
 
-    /**
-     * @return permits of the district ordered by the start date: all of them for an administrator, only the caller's
-     * own ones for a user
-     * @throws NoSuchElementException if the district does not exist
-     */
     public List<Permit> findAllByDistrict(UUID districtId) {
         return findAllByDistrict(districtId, PermitFilter.NONE);
     }
 
-    /**
-     * @param filter values all returned permits must match, checked by the database query
-     * @return permits of the district matching the filter: all of them for an administrator, only the caller's own
-     * ones for a user
-     * @throws NoSuchElementException if the district does not exist
-     */
     public List<Permit> findAllByDistrict(UUID districtId, PermitFilter filter) {
         authorization.requireAnyRole(UserRoles.ADMIN, UserRoles.USER);
         District district = districtRepository.find(districtId).orElseThrow();
         return permitRepository.findAll(district, visibleOwner(), filter);
     }
 
-    /**
-     * @return {@code null} for an administrator, who sees all permits, the caller's login for a regular user
-     */
     private String visibleOwner() {
         return authorization.isAdmin() ? null : authorization.callerLogin();
     }
@@ -137,18 +123,6 @@ public class PermitService {
         owner.getPermits().add(permit);
     }
 
-    /**
-     * Updates the permit, moving it to the permits of its new district if the district changed. The owner and the
-     * creation time cannot be changed this way and are kept as they are.
-     * <p>
-     * The permit carries the version the client read. If the stored permit has been changed since then, nothing is
-     * saved, so the client does not overwrite changes it has not seen. A change made by someone else between this
-     * check and the write is detected by the persistence provider (the version in the {@code UPDATE} condition).
-     *
-     * @throws NoSuchElementException  if the permit or its district does not exist
-     * @throws AccessDeniedException   if the caller is neither the owner nor an administrator
-     * @throws OptimisticLockException if the permit has been changed since the client read it
-     */
     @LogOperation("UPDATE_PERMIT")
     public void update(Permit permit) {
         Permit current = permitRepository.find(permit.getId()).orElseThrow();

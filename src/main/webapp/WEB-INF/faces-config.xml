@@ -5,13 +5,11 @@
               version="4.0">
 
     <application>
-        <!-- The language is chosen from the Accept-Language header, English is used for any other language -->
         <locale-config>
             <default-locale>en</default-locale>
             <supported-locale>en</supported-locale>
             <supported-locale>pl</supported-locale>
         </locale-config>
-        <!-- Overrides of the standard Faces messages -->
         <message-bundle>pl.edu.pg.eti.kask.pzw.i18n.faces</message-bundle>
         <resource-bundle>
             <base-name>pl.edu.pg.eti.kask.pzw.i18n.messages</base-name>

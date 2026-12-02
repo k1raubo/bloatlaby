@@ -6,18 +6,12 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/**
- * Values of the permit list filter form. Fields left empty are not taken into account.
- */
 public class PermitFilterModel implements Serializable {
 
     private LocalDate validFrom;
 
     private BigDecimal price;
 
-    /**
-     * {@code null} - any, {@code true} - only boat fishing, {@code false} - only without boat fishing.
-     */
     private Boolean boatFishing;
 
     private String owner;

@@ -5,9 +5,6 @@ import jakarta.validation.ConstraintValidatorContext;
 
 import java.time.LocalDate;
 
-/**
- * Checks the {@link FirstDayOfMonth} constraint.
- */
 public class FirstDayOfMonthValidator implements ConstraintValidator<FirstDayOfMonth, LocalDate> {
 
     @Override

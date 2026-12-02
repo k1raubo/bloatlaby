@@ -29,7 +29,6 @@
         <url-pattern>*.xhtml</url-pattern>
     </servlet-mapping>
 
-    <!-- Views require logging in; an anonymous user is sent to the identity provider's login form -->
     <security-constraint>
         <web-resource-collection>
             <web-resource-name>Administrator views</web-resource-name>

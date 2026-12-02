@@ -13,15 +13,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * Permit fields which can be set by the user in the create and edit forms. The constraints are the same as in the
- * {@link Permit} entity; Faces checks them for every submitted field and shows the messages next to the fields.
- */
 public class PermitEditModel implements Serializable {
 
-    /**
-     * Version of the permit when the edit form was opened, {@code null} for a new permit.
-     */
     private Long version;
 
     @NotNull(message = "{permit.validFrom.required}")

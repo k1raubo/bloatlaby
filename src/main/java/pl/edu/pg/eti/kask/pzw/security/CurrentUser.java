@@ -16,25 +16,16 @@ import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.util.Map;
 
-/**
- * The logged-in user as seen by the views: name in the page header, role deciding which controls are shown, logout.
- */
 @Named
 @RequestScoped
 public class CurrentUser {
 
-    /**
-     * Default name of the Open Liberty single sign-on cookie.
-     */
     private static final String SSO_COOKIE = "LtpaToken2";
 
     private final SecurityContext securityContext;
 
     private final OpenIdContext openIdContext;
 
-    /**
-     * Required by CDI to create a client proxy.
-     */
     protected CurrentUser() {
         this(null, null);
     }
@@ -45,9 +36,6 @@ public class CurrentUser {
         this.openIdContext = openIdContext;
     }
 
-    /**
-     * @return login of the current user, {@code null} if nobody is logged in
-     */
     public String getLogin() {
         Principal principal = securityContext.getCallerPrincipal();
         return principal == null ? null : principal.getName();
@@ -57,11 +45,6 @@ public class CurrentUser {
         return securityContext.isCallerInRole(UserRoles.ADMIN);
     }
 
-    /**
-     * Ends the session in the application and at the identity provider, otherwise the provider would log the same user
-     * in again without asking for a password. The server keeps the login in its single sign-on cookie, so the cookie is
-     * removed together with the session.
-     */
     public void logout() throws IOException {
         FacesContext context = FacesContext.getCurrentInstance();
         ExternalContext external = context.getExternalContext();

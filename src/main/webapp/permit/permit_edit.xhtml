@@ -28,7 +28,6 @@
                 </ui:include>
             </section>
 
-            <!-- After a version conflict: the current state from the database next to the user's data in the form -->
             <h:panelGroup layout="block" rendered="#{not empty permitEdit.conflict}">
                 <aside class="conflict" aria-labelledby="conflict-title">
                     <h2 id="conflict-title">#{msg['permit.conflict.title']}</h2>
