@@ -12,10 +12,6 @@ import java.io.Serializable;
 import java.security.Principal;
 import java.util.logging.Logger;
 
-/**
- * Logs who performed which operation on which resource. Only completed operations are logged, a rejected one throws an
- * exception before the log entry is written.
- */
 @LogOperation
 @Interceptor
 @Priority(Interceptor.Priority.APPLICATION)

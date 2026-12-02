@@ -4,10 +4,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.security.enterprise.authentication.mechanism.http.OpenIdAuthenticationMechanismDefinition;
 import jakarta.security.enterprise.authentication.mechanism.http.openid.ClaimsDefinition;
 
-/**
- * Users log in at the identity provider (authorization code flow). The caller name is taken from the {@code sub} claim
- * and the groups, which are mapped to roles, from the {@code roles} claim. The login is kept in the HTTP session.
- */
 @OpenIdAuthenticationMechanismDefinition(
         providerURI = OpenIdConfiguration.PROVIDER,
         clientId = "pzw",

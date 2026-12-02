@@ -51,10 +51,6 @@ public class PermitEdit implements Serializable {
         this.districtService = districtService;
     }
 
-    /**
-     * Fills the form with the current permit data. Responds with 404 if the permit does not exist and with 403 if it
-     * belongs to someone else.
-     */
     public void init() {
         Optional<Permit> found;
         try {

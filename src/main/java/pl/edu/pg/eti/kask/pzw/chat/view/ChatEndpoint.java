@@ -15,10 +15,6 @@ import pl.edu.pg.eti.kask.pzw.chat.service.ChatSessions;
 
 import java.io.IOException;
 
-/**
- * Web socket through which the browser receives chat messages. The address is covered by the security constraint of the
- * {@code /chat/*} views, so only a logged-in user can open it. Messages are sent with AJAX, never through the socket.
- */
 @ServerEndpoint(value = "/chat/socket", configurator = ChatEndpoint.HttpSessionConfigurator.class)
 public class ChatEndpoint {
 
@@ -44,9 +40,6 @@ public class ChatEndpoint {
         chatSessions.remove(session);
     }
 
-    /**
-     * Remembers the HTTP session of the handshake, so the socket can be closed when that session ends.
-     */
     public static class HttpSessionConfigurator extends ServerEndpointConfig.Configurator {
 
         @Override

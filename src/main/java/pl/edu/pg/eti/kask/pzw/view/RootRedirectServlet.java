@@ -7,9 +7,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-/**
- * Sends the application's root address to the district list, so the access rules of that view apply.
- */
 @WebServlet("")
 public class RootRedirectServlet extends HttpServlet {
 

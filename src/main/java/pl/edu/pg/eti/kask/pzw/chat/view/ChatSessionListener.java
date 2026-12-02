@@ -6,9 +6,6 @@ import jakarta.servlet.http.HttpSessionEvent;
 import jakarta.servlet.http.HttpSessionListener;
 import pl.edu.pg.eti.kask.pzw.chat.service.ChatSessions;
 
-/**
- * Closes the chat sockets of an HTTP session that ended (logout or timeout).
- */
 @WebListener
 public class ChatSessionListener implements HttpSessionListener {
 

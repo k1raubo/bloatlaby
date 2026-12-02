@@ -9,10 +9,6 @@ import java.io.IOException;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
-/**
- * Error page for the 403 status. It is a plain servlet, because it is also shown when a Faces request is being processed
- * and a nested Faces request would replace its context.
- */
 @WebServlet("/error/forbidden")
 public class ForbiddenPageServlet extends HttpServlet {
 

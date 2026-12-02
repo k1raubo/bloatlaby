@@ -49,10 +49,6 @@ public class DistrictView implements Serializable {
         this.permitService = permitService;
     }
 
-    /**
-     * Loads the district and the permits visible to the caller: all for an administrator, own for a regular user.
-     * Responds with 404 if the district does not exist.
-     */
     public void init() {
         Optional<District> found = ViewResponses.parseId(id).flatMap(districtService::find);
         if (found.isEmpty()) {
@@ -67,15 +63,10 @@ public class DistrictView implements Serializable {
         permits = permitService.findAllByDistrict(district.getId()).stream().map(PermitModel::from).toList();
     }
 
-    /**
-     * Deletes the permit. Called with AJAX, the refreshed list is rendered in response. A permit already deleted by
-     * someone else simply disappears from the list.
-     */
     public void deletePermit(PermitModel permit) {
         try {
             permitService.delete(permit.getId());
         } catch (NoSuchElementException e) {
-            // Already deleted, the list is refreshed below.
         }
         loadPermits();
     }

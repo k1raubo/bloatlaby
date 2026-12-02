@@ -31,7 +31,6 @@
         <properties URL="jdbc:h2:file:${pzwDatabase};AUTO_SERVER=TRUE" user="sa" password="sa"/>
     </dataSource>
 
-    <!-- Cookies do not depend on the port: the name keeps this session apart from the identity provider's -->
     <httpSession cookieName="PZWSESSION"/>
 
     <webApplication location="PZW.war" contextRoot="/pzw"/>

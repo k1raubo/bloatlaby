@@ -16,9 +16,6 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-/**
- * Backing bean of the chat. View scoped, so the selected recipient is kept between AJAX requests.
- */
 @Named
 @ViewScoped
 public class ChatView implements Serializable {
@@ -35,9 +32,6 @@ public class ChatView implements Serializable {
 
     private String text;
 
-    /**
-     * Required by CDI to create a client proxy.
-     */
     protected ChatView() {
         this(null, null, null);
     }
@@ -56,9 +50,6 @@ public class ChatView implements Serializable {
                 .sorted().toList();
     }
 
-    /**
-     * Sends the message and clears the input. The message itself arrives through the web socket.
-     */
     public void send() {
         try {
             chatService.send(text, recipient);

@@ -10,9 +10,6 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-/**
- * Backing bean of the district list view. View scoped, so an AJAX request refers to the same rows that were displayed.
- */
 @Named
 @ViewScoped
 public class DistrictList implements Serializable {
@@ -33,9 +30,6 @@ public class DistrictList implements Serializable {
         this.districtService = districtService;
     }
 
-    /**
-     * @return all districts, fetched when the view is opened and after a change
-     */
     public List<DistrictModel> getDistricts() {
         if (districts == null) {
             districts = districtService.findAll().stream().map(DistrictModel::from).toList();
@@ -43,15 +37,10 @@ public class DistrictList implements Serializable {
         return districts;
     }
 
-    /**
-     * Deletes the district together with its permits. Called with AJAX, the refreshed list is rendered in response. A
-     * district already deleted by someone else simply disappears from the list.
-     */
     public void delete(DistrictModel district) {
         try {
             districtService.delete(district.getId());
         } catch (NoSuchElementException e) {
-            // Already deleted, the list is refreshed below.
         }
         districts = null;
     }
