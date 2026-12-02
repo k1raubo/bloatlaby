@@ -113,7 +113,7 @@ a {
 .content {
     flex: 1;
     width: 100%;
-    max-width: 960px;
+    max-width: 1120px;
     margin: 0 auto;
     padding: 24px 16px 48px;
 }
@@ -222,13 +222,16 @@ input[type="submit"]:hover {
     background: var(--color-primary-dark);
 }
 
-.button-secondary {
+.button-secondary,
+input[type="submit"].button-secondary {
     color: var(--color-primary);
     background: transparent;
 }
 
-.button-secondary:hover {
+.button-secondary:hover,
+input[type="submit"].button-secondary:hover {
     color: #ffffff;
+    background: var(--color-primary-dark);
 }
 
 input[type="submit"].button-danger {
@@ -282,6 +285,75 @@ input[type="submit"].button-danger {
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+/* Permit list filter */
+
+.filter {
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+.filter h3 {
+    margin: 0 0 4px;
+    color: var(--color-primary-dark);
+    font-size: 1.05rem;
+}
+
+.filter-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px 16px;
+    margin-bottom: 12px;
+}
+
+.hint {
+    margin: 0 0 12px;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.data-table .timestamp {
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Edit form with the version conflict panel */
+
+.version-info {
+    color: var(--color-muted);
+}
+
+.edit-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.edit-layout > section {
+    flex: 1 1 360px;
+    margin-bottom: 0;
+}
+
+.edit-layout > div {
+    flex: 1 1 320px;
+}
+
+.conflict {
+    padding: 16px 20px;
+    background: #fff4d6;
+    border: 1px solid #e6c46a;
+    border-radius: var(--radius);
+}
+
+.conflict h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
 }
 
 /* Chat */

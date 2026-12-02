@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
                 xmlns:ui="jakarta.faces.facelets"
                 xmlns:f="jakarta.faces.core"
                 template="/WEB-INF/template/main.xhtml">
@@ -14,11 +15,58 @@
     <ui:define name="title">#{msg['permit.edit.title']}</ui:define>
 
     <ui:define name="content">
-        <section aria-label="#{msg['permit.edit.label']}">
-            <ui:include src="/WEB-INF/include/permit_form.xhtml">
-                <ui:param name="bean" value="#{permitEdit}"/>
-            </ui:include>
-        </section>
+        <p class="version-info">
+            <h:outputFormat value="#{msg['permit.edit.version']}">
+                <f:param value="#{permitEdit.permit.version}"/>
+            </h:outputFormat>
+        </p>
+
+        <div class="edit-layout">
+            <section aria-label="#{msg['permit.edit.label']}">
+                <ui:include src="/WEB-INF/include/permit_form.xhtml">
+                    <ui:param name="bean" value="#{permitEdit}"/>
+                </ui:include>
+            </section>
+
+            <!-- After a version conflict: the current state from the database next to the user's data in the form -->
+            <h:panelGroup layout="block" rendered="#{not empty permitEdit.conflict}">
+                <aside class="conflict" aria-labelledby="conflict-title">
+                    <h2 id="conflict-title">#{msg['permit.conflict.title']}</h2>
+                    <dl class="details">
+                        <dt>#{msg['permit.version']}</dt>
+                        <dd>#{permitEdit.conflict.version}</dd>
+                        <dt>#{msg['permit.district']}</dt>
+                        <dd>#{permitEdit.conflict.district.name}</dd>
+                        <dt>#{msg['permit.validFrom']}</dt>
+                        <dd>
+                            <h:outputText value="#{permitEdit.conflict.validFrom}">
+                                <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                            </h:outputText>
+                        </dd>
+                        <dt>#{msg['permit.price']}</dt>
+                        <dd>
+                            <h:outputText value="#{permitEdit.conflict.price}">
+                                <f:convertNumber pattern="#,##0.00"/>
+                            </h:outputText> #{msg['currency']}
+                        </dd>
+                        <dt>#{msg['permit.boat.label']}</dt>
+                        <dd>#{permitEdit.conflict.boatFishing ? msg['common.yes'] : msg['common.no']}</dd>
+                        <dt>#{msg['permit.updated']}</dt>
+                        <dd>
+                            <h:outputText value="#{permitEdit.conflict.updateDateTime}">
+                                <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm:ss"/>
+                            </h:outputText>
+                        </dd>
+                    </dl>
+                    <p>
+                        <h:link outcome="/permit/permit_edit" value="#{msg['permit.conflict.load']}"
+                                styleClass="button button-secondary">
+                            <f:param name="id" value="#{permitEdit.permitId}"/>
+                        </h:link>
+                    </p>
+                </aside>
+            </h:panelGroup>
+        </div>
     </ui:define>
 
 </ui:composition>

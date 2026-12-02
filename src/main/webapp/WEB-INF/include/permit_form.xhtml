@@ -2,6 +2,8 @@
 <!--
     Permit form shared by the create and edit views.
     Parameter "bean": backing bean exposing permit (PermitEditModel), districts and save().
+    The fields are validated with the Bean Validation constraints of PermitEditModel, the messages are shown next to
+    the fields. The browser's own checks (required, min) are left out so the server side validation is visible.
 -->
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="jakarta.faces.html"
@@ -12,8 +14,7 @@
     <h:form id="permit" styleClass="form">
         <div class="field">
             <h:outputLabel for="district" value="#{msg['permit.district']}"/>
-            <h:selectOneMenu id="district" value="#{bean.permit.district}" required="true"
-                             requiredMessage="#{msg['permit.district.required']}">
+            <h:selectOneMenu id="district" value="#{bean.permit.district}">
                 <f:selectItem itemLabel="#{msg['permit.district.choose']}" itemValue="#{null}" noSelectionOption="true"/>
                 <f:selectItems value="#{bean.districts}" var="district"
                                itemLabel="#{district.name}" itemValue="#{district}"/>
@@ -23,8 +24,7 @@
 
         <div class="field">
             <h:outputLabel for="validFrom" value="#{msg['permit.validFrom']}"/>
-            <h:inputText id="validFrom" value="#{bean.permit.validFrom}" required="true"
-                         requiredMessage="#{msg['permit.validFrom.required']}"
+            <h:inputText id="validFrom" value="#{bean.permit.validFrom}"
                          converterMessage="#{msg['permit.validFrom.format']}" pt:type="date">
                 <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
             </h:inputText>
@@ -33,13 +33,9 @@
 
         <div class="field">
             <h:outputLabel for="price" value="#{msg['permit.price.label']}"/>
-            <h:inputText id="price" value="#{bean.permit.price}" required="true"
-                         requiredMessage="#{msg['permit.price.required']}"
+            <h:inputText id="price" value="#{bean.permit.price}"
                          converterMessage="#{msg['permit.price.number']}"
-                         validatorMessage="#{msg['permit.price.negative']}"
-                         pt:type="number" pt:step="0.01" pt:min="0">
-                <f:validateDoubleRange minimum="0"/>
-            </h:inputText>
+                         pt:type="number" pt:step="any"/>
             <h:message for="price" styleClass="error"/>
         </div>
 

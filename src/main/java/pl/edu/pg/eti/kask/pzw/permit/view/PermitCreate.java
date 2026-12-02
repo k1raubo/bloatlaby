@@ -55,7 +55,8 @@ public class PermitCreate implements Serializable {
     public void init() {
         districts = districtService.findAll().stream().map(DistrictModel::from).toList();
         permit = new PermitEditModel();
-        permit.setValidFrom(LocalDate.now());
+        // Permits start on the first day of a month, the next month is suggested
+        permit.setValidFrom(LocalDate.now().withDayOfMonth(1).plusMonths(1));
         if (districtId != null) {
             Optional<DistrictModel> district = ViewResponses.parseId(districtId)
                     .flatMap(districtService::find)

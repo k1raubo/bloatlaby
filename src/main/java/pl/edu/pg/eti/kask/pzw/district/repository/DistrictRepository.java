@@ -3,7 +3,11 @@ package pl.edu.pg.eti.kask.pzw.district.repository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import pl.edu.pg.eti.kask.pzw.district.entity.District;
+import pl.edu.pg.eti.kask.pzw.district.entity.District_;
 import pl.edu.pg.eti.kask.pzw.repository.Repository;
 
 import java.util.List;
@@ -23,14 +27,19 @@ public class DistrictRepository implements Repository<District, UUID> {
 
     @Override
     public List<District> findAll() {
-        return em.createQuery("select d from District d order by d.name", District.class).getResultList();
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<District> query = cb.createQuery(District.class);
+        Root<District> district = query.from(District.class);
+        query.select(district).orderBy(cb.asc(district.get(District_.name)));
+        return em.createQuery(query).getResultList();
     }
 
     public Optional<District> findByName(String name) {
-        return em.createQuery("select d from District d where d.name = :name", District.class)
-                .setParameter("name", name)
-                .getResultStream()
-                .findFirst();
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<District> query = cb.createQuery(District.class);
+        Root<District> district = query.from(District.class);
+        query.select(district).where(cb.equal(district.get(District_.name), name));
+        return em.createQuery(query).getResultStream().findFirst();
     }
 
     @Override

@@ -3,6 +3,7 @@
                 xmlns:h="jakarta.faces.html"
                 xmlns:ui="jakarta.faces.facelets"
                 xmlns:f="jakarta.faces.core"
+                xmlns:pt="jakarta.faces.passthrough"
                 template="/WEB-INF/template/main.xhtml">
 
     <ui:define name="metadata">
@@ -39,6 +40,51 @@
                 </h:link>
             </div>
 
+            <!-- Filter: every filled field narrows the list (AND), the query is built dynamically with the Criteria API -->
+            <h:form id="filter" styleClass="filter" role="search" aria-labelledby="filter-title">
+                <h3 id="filter-title">#{msg['permit.filter.title']}</h3>
+                <p class="hint">#{msg['permit.filter.hint']}</p>
+                <div class="filter-fields">
+                    <div class="field">
+                        <h:outputLabel for="validFrom" value="#{msg['permit.validFrom']}"/>
+                        <h:inputText id="validFrom" value="#{districtView.filter.validFrom}"
+                                     converterMessage="#{msg['permit.validFrom.format']}" pt:type="date">
+                            <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                        </h:inputText>
+                        <h:message for="validFrom" styleClass="error"/>
+                    </div>
+                    <div class="field">
+                        <h:outputLabel for="price" value="#{msg['permit.price.label']}"/>
+                        <h:inputText id="price" value="#{districtView.filter.price}"
+                                     converterMessage="#{msg['permit.price.number']}"
+                                     pt:type="number" pt:step="any"/>
+                        <h:message for="price" styleClass="error"/>
+                    </div>
+                    <div class="field">
+                        <h:outputLabel for="boatFishing" value="#{msg['permit.boat.label']}"/>
+                        <h:selectOneMenu id="boatFishing" value="#{districtView.filter.boatFishing}">
+                            <f:selectItem itemLabel="#{msg['permit.filter.any']}" itemValue="#{null}"
+                                          noSelectionOption="true"/>
+                            <f:selectItem itemLabel="#{msg['common.yes']}" itemValue="#{true}"/>
+                            <f:selectItem itemLabel="#{msg['common.no']}" itemValue="#{false}"/>
+                        </h:selectOneMenu>
+                    </div>
+                    <div class="field">
+                        <h:outputLabel for="owner" value="#{msg['permit.owner']}"/>
+                        <h:inputText id="owner" value="#{districtView.filter.owner}"/>
+                    </div>
+                </div>
+                <div class="actions">
+                    <h:commandButton id="apply" value="#{msg['permit.filter.apply']}" action="#{districtView.applyFilter}">
+                        <f:ajax execute="@form" render="@form :permits"/>
+                    </h:commandButton>
+                    <h:commandButton id="clear" value="#{msg['permit.filter.clear']}" action="#{districtView.clearFilter}"
+                                     styleClass="button-secondary">
+                        <f:ajax execute="@this" render="@form :permits" resetValues="true"/>
+                    </h:commandButton>
+                </div>
+            </h:form>
+
             <h:form id="permits">
                 <h:dataTable value="#{districtView.permits}" var="permit" styleClass="data-table"
                              rendered="#{not empty districtView.permits}">
@@ -62,6 +108,22 @@
                         <f:facet name="header">#{msg['permit.owner']}</f:facet>
                         #{empty permit.owner ? '—' : permit.owner}
                     </h:column>
+                    <h:column headerClass="number" styleClass="number">
+                        <f:facet name="header">#{msg['permit.version']}</f:facet>
+                        #{permit.version}
+                    </h:column>
+                    <h:column styleClass="timestamp">
+                        <f:facet name="header">#{msg['permit.created']}</f:facet>
+                        <h:outputText value="#{permit.creationDateTime}">
+                            <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm:ss"/>
+                        </h:outputText>
+                    </h:column>
+                    <h:column styleClass="timestamp">
+                        <f:facet name="header">#{msg['permit.updated']}</f:facet>
+                        <h:outputText value="#{permit.updateDateTime}">
+                            <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm:ss"/>
+                        </h:outputText>
+                    </h:column>
                     <h:column>
                         <f:facet name="header">#{msg['common.actions']}</f:facet>
                         <div class="actions">
@@ -80,8 +142,8 @@
                         </div>
                     </h:column>
                 </h:dataTable>
-                <h:outputText value="#{msg['permit.empty']}" styleClass="empty"
-                              rendered="#{empty districtView.permits}"/>
+                <h:outputText value="#{districtView.filtered ? msg['permit.filter.empty'] : msg['permit.empty']}"
+                              styleClass="empty" rendered="#{empty districtView.permits}"/>
             </h:form>
         </section>
 

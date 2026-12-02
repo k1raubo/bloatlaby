@@ -6,7 +6,9 @@ import jakarta.inject.Named;
 import pl.edu.pg.eti.kask.pzw.district.entity.District;
 import pl.edu.pg.eti.kask.pzw.district.model.DistrictModel;
 import pl.edu.pg.eti.kask.pzw.district.service.DistrictService;
+import pl.edu.pg.eti.kask.pzw.permit.model.PermitFilterModel;
 import pl.edu.pg.eti.kask.pzw.permit.model.PermitModel;
+import pl.edu.pg.eti.kask.pzw.permit.repository.PermitFilter;
 import pl.edu.pg.eti.kask.pzw.permit.service.PermitService;
 import pl.edu.pg.eti.kask.pzw.view.ViewResponses;
 
@@ -16,8 +18,8 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 /**
- * Backing bean of the district details view. View scoped, so the loaded district survives postbacks
- * (e.g. deleting a permit).
+ * Backing bean of the district details view. View scoped, so the loaded district and the filter survive postbacks
+ * (filtering and deleting permits with AJAX).
  */
 @Named
 @ViewScoped
@@ -35,6 +37,8 @@ public class DistrictView implements Serializable {
     private DistrictModel district;
 
     private List<PermitModel> permits;
+
+    private PermitFilterModel filter = new PermitFilterModel();
 
     /**
      * Required by CDI to create a client proxy.
@@ -63,8 +67,28 @@ public class DistrictView implements Serializable {
         loadPermits();
     }
 
+    /**
+     * Loads the permits of the district matching the filter. The query is built by the database layer.
+     */
     private void loadPermits() {
-        permits = permitService.findAllByDistrict(district.getId()).stream().map(PermitModel::from).toList();
+        permits = permitService.findAllByDistrict(district.getId(), filter.toFilter()).stream()
+                .map(PermitModel::from)
+                .toList();
+    }
+
+    /**
+     * Shows only the permits matching all entered filter values. Called with AJAX.
+     */
+    public void applyFilter() {
+        loadPermits();
+    }
+
+    /**
+     * Clears the filter and shows all permits again. Called with AJAX.
+     */
+    public void clearFilter() {
+        filter = new PermitFilterModel();
+        loadPermits();
     }
 
     /**
@@ -94,6 +118,17 @@ public class DistrictView implements Serializable {
 
     public List<PermitModel> getPermits() {
         return permits;
+    }
+
+    public PermitFilterModel getFilter() {
+        return filter;
+    }
+
+    /**
+     * @return whether any filter value is entered
+     */
+    public boolean isFiltered() {
+        return !filter.toFilter().equals(PermitFilter.NONE);
     }
 
 }

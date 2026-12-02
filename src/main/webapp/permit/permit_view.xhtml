@@ -41,6 +41,20 @@
                 <dd>#{permitView.permit.boatFishing ? msg['common.yes'] : msg['common.no']}</dd>
                 <dt>#{msg['permit.owner']}</dt>
                 <dd>#{empty permitView.permit.owner ? msg['common.none'] : permitView.permit.owner}</dd>
+                <dt>#{msg['permit.version']}</dt>
+                <dd>#{permitView.permit.version}</dd>
+                <dt>#{msg['permit.created']}</dt>
+                <dd>
+                    <h:outputText value="#{permitView.permit.creationDateTime}">
+                        <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm:ss"/>
+                    </h:outputText>
+                </dd>
+                <dt>#{msg['permit.updated']}</dt>
+                <dd>
+                    <h:outputText value="#{permitView.permit.updateDateTime}">
+                        <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm:ss"/>
+                    </h:outputText>
+                </dd>
             </dl>
         </article>
 

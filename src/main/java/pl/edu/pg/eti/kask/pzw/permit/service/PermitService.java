@@ -2,11 +2,13 @@ package pl.edu.pg.eti.kask.pzw.permit.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.persistence.OptimisticLockException;
 import jakarta.transaction.Transactional;
 import pl.edu.pg.eti.kask.pzw.district.entity.District;
 import pl.edu.pg.eti.kask.pzw.district.repository.DistrictRepository;
 import pl.edu.pg.eti.kask.pzw.logging.LogOperation;
 import pl.edu.pg.eti.kask.pzw.permit.entity.Permit;
+import pl.edu.pg.eti.kask.pzw.permit.repository.PermitFilter;
 import pl.edu.pg.eti.kask.pzw.permit.repository.PermitRepository;
 import pl.edu.pg.eti.kask.pzw.security.AccessDeniedException;
 import pl.edu.pg.eti.kask.pzw.security.Authorization;
@@ -14,9 +16,9 @@ import pl.edu.pg.eti.kask.pzw.user.entity.User;
 import pl.edu.pg.eti.kask.pzw.user.entity.UserRoles;
 import pl.edu.pg.eti.kask.pzw.user.repository.UserRepository;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -31,13 +33,6 @@ import java.util.UUID;
 @ApplicationScoped
 @Transactional
 public class PermitService {
-
-    /**
-     * Order of permits presented to clients. {@code @OrderBy} of the district's permits applies only when they are
-     * loaded from the database, permits added later are appended at the end of the list.
-     */
-    public static final Comparator<Permit> BY_VALID_FROM = Comparator.comparing(Permit::getValidFrom)
-            .thenComparing(Permit::getId);
 
     private final PermitRepository permitRepository;
 
@@ -88,24 +83,35 @@ public class PermitService {
      */
     public List<Permit> findAll() {
         authorization.requireAnyRole(UserRoles.ADMIN, UserRoles.USER);
-        if (authorization.isAdmin()) {
-            return permitRepository.findAll();
-        }
-        return permitRepository.findAllByOwner(authorization.callerLogin());
+        return permitRepository.findAll(null, visibleOwner(), PermitFilter.NONE);
     }
 
     /**
-     * @return permits of the district, ordered by {@link #BY_VALID_FROM}: all of them (taken from the district itself)
-     * for an administrator, only the caller's own ones (filtered by the query) for a user
+     * @return permits of the district ordered by the start date: all of them for an administrator, only the caller's
+     * own ones for a user
      * @throws NoSuchElementException if the district does not exist
      */
     public List<Permit> findAllByDistrict(UUID districtId) {
+        return findAllByDistrict(districtId, PermitFilter.NONE);
+    }
+
+    /**
+     * @param filter values all returned permits must match, checked by the database query
+     * @return permits of the district matching the filter: all of them for an administrator, only the caller's own
+     * ones for a user
+     * @throws NoSuchElementException if the district does not exist
+     */
+    public List<Permit> findAllByDistrict(UUID districtId, PermitFilter filter) {
         authorization.requireAnyRole(UserRoles.ADMIN, UserRoles.USER);
         District district = districtRepository.find(districtId).orElseThrow();
-        if (authorization.isAdmin()) {
-            return district.getPermits().stream().sorted(BY_VALID_FROM).toList();
-        }
-        return permitRepository.findAllByDistrictAndOwner(district, authorization.callerLogin());
+        return permitRepository.findAll(district, visibleOwner(), filter);
+    }
+
+    /**
+     * @return {@code null} for an administrator, who sees all permits, the caller's login for a regular user
+     */
+    private String visibleOwner() {
+        return authorization.isAdmin() ? null : authorization.callerLogin();
     }
 
     /**
@@ -132,24 +138,35 @@ public class PermitService {
     }
 
     /**
-     * Updates the permit, moving it to the permits of its new district if the district changed. The owner cannot be
-     * changed this way and is kept as it is.
+     * Updates the permit, moving it to the permits of its new district if the district changed. The owner and the
+     * creation time cannot be changed this way and are kept as they are.
+     * <p>
+     * The permit carries the version the client read. If the stored permit has been changed since then, nothing is
+     * saved, so the client does not overwrite changes it has not seen. A change made by someone else between this
+     * check and the write is detected by the persistence provider (the version in the {@code UPDATE} condition).
      *
-     * @throws NoSuchElementException if the permit or its district does not exist
-     * @throws AccessDeniedException  if the caller is neither the owner nor an administrator
+     * @throws NoSuchElementException  if the permit or its district does not exist
+     * @throws AccessDeniedException   if the caller is neither the owner nor an administrator
+     * @throws OptimisticLockException if the permit has been changed since the client read it
      */
     @LogOperation("UPDATE_PERMIT")
     public void update(Permit permit) {
         Permit current = permitRepository.find(permit.getId()).orElseThrow();
         authorization.requireAdminOrOwner(current.getUser());
+        if (!Objects.equals(permit.getVersion(), current.getVersion())) {
+            throw new OptimisticLockException("Permit %s has been changed (version %s, read %s)"
+                    .formatted(permit.getId(), current.getVersion(), permit.getVersion()), null, current);
+        }
         District district = districtRepository.find(permit.getDistrict().getId()).orElseThrow();
         if (current.getDistrict() != district) {
             current.getDistrict().getPermits().remove(current);
             district.getPermits().add(current);
         }
-        permit.setDistrict(district);
-        permit.setUser(current.getUser());
-        permitRepository.update(permit);
+        current.setDistrict(district);
+        current.setValidFrom(permit.getValidFrom());
+        current.setPrice(permit.getPrice());
+        current.setBoatFishing(permit.isBoatFishing());
+        permitRepository.update(current);
     }
 
     /**
